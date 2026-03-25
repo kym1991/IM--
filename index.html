@@ -1,329 +1,399 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>구구단 퀴즈</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #f5f4ff; font-family: 'Noto Sans KR', sans-serif; min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 2rem 1rem; }
 
-<style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
-.quiz-wrap { padding: 1.5rem 1rem; max-width: 480px; margin: 0 auto; font-family: var(--font-sans); }
-.title-area { text-align: center; margin-bottom: 1.5rem; }
-.title-area h1 { font-size: 26px; font-weight: 500; color: var(--color-text-primary); }
-.confetti-row { font-size: 22px; letter-spacing: 6px; margin-bottom: 8px; }
-.section-label { font-size: 13px; color: var(--color-text-secondary); margin-bottom: 8px; font-weight: 500; }
-.dan-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 1.5rem; }
-.dan-btn { border: 2px solid #AFA9EC; border-radius: 12px; background: var(--color-background-primary); color: #534AB7; font-size: 16px; font-weight: 500; padding: 10px 0; cursor: pointer; transition: all 0.15s; text-align: center; }
-.dan-btn.selected { background: #7F77DD; color: #fff; border-color: #534AB7; }
-.dan-btn:hover:not(.selected) { background: #EEEDFE; }
+    .quiz-wrap { width: 100%; max-width: 480px; }
+    .title-area { text-align: center; margin-bottom: 1.5rem; }
+    .title-area h1 { font-size: 26px; font-weight: 700; color: #3c3489; }
+    .confetti-row { font-size: 22px; letter-spacing: 6px; margin-bottom: 8px; }
+    .section-label { font-size: 13px; color: #666; margin-bottom: 8px; font-weight: 600; }
 
-.count-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 1.5rem; }
-.count-btn { border: 2px solid #9FE1CB; border-radius: 12px; background: var(--color-background-primary); color: #0F6E56; font-size: 16px; font-weight: 500; padding: 10px 0; cursor: pointer; transition: all 0.15s; text-align: center; }
-.count-btn.selected { background: #1D9E75; color: #fff; border-color: #0F6E56; }
-.count-btn:hover:not(.selected) { background: #E1F5EE; }
+    .dan-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 1.5rem; }
+    .dan-btn { border: 2px solid #afa9ec; border-radius: 12px; background: #fff; color: #534ab7; font-size: 16px; font-weight: 600; padding: 10px 0; cursor: pointer; transition: all 0.15s; text-align: center; font-family: inherit; }
+    .dan-btn.selected { background: #7f77dd; color: #fff; border-color: #534ab7; }
+    .dan-btn:hover:not(.selected) { background: #eeedfe; }
 
-.hint-text { font-size: 13px; color: var(--color-text-secondary); margin-bottom: 1rem; }
-.start-btn { width: 100%; padding: 14px; font-size: 18px; font-weight: 500; border-radius: 14px; border: none; background: #7F77DD; color: white; cursor: pointer; margin-bottom: 0.5rem; transition: transform 0.1s; }
-.start-btn:disabled { background: #B4B2A9; cursor: not-allowed; }
-.start-btn:not(:disabled):hover { background: #534AB7; }
-.start-btn:active { transform: scale(0.98); }
+    .count-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 1.5rem; }
+    .count-btn { border: 2px solid #9fe1cb; border-radius: 12px; background: #fff; color: #0f6e56; font-size: 16px; font-weight: 600; padding: 10px 0; cursor: pointer; transition: all 0.15s; text-align: center; font-family: inherit; }
+    .count-btn.selected { background: #1d9e75; color: #fff; border-color: #0f6e56; }
+    .count-btn:hover:not(.selected) { background: #e1f5ee; }
 
-.quiz-card { background: var(--color-background-primary); border: 2px solid #AFA9EC; border-radius: 20px; padding: 1.5rem; text-align: center; margin-bottom: 1rem; }
-.progress-bar-wrap { background: #EEEDFE; border-radius: 20px; height: 10px; margin-bottom: 1rem; overflow: hidden; }
-.progress-bar { height: 100%; background: #7F77DD; border-radius: 20px; transition: width 0.3s; }
-.progress-text { font-size: 13px; color: var(--color-text-secondary); margin-bottom: 1rem; }
-.question-num { font-size: 13px; color: #7F77DD; font-weight: 500; margin-bottom: 8px; }
-.question-text { font-size: 36px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 1.5rem; letter-spacing: 2px; }
-.answer-row { display: flex; gap: 10px; align-items: center; justify-content: center; margin-bottom: 1rem; }
-.answer-input { font-size: 28px; width: 100px; text-align: center; border: 2px solid #AFA9EC; border-radius: 12px; padding: 8px; color: var(--color-text-primary); background: var(--color-background-primary); outline: none; }
-.answer-input:focus { border-color: #7F77DD; }
-.answer-input.correct-input { border-color: #1D9E75; background: #E1F5EE; }
-.answer-input.wrong-input { border-color: #E24B4A; background: #FCEBEB; }
-.submit-btn { padding: 10px 20px; font-size: 16px; border-radius: 12px; border: none; background: #7F77DD; color: white; cursor: pointer; font-weight: 500; transition: transform 0.1s; white-space: nowrap; }
-.submit-btn:hover { background: #534AB7; }
-.submit-btn:active { transform: scale(0.97); }
-.submit-btn:disabled { background: #B4B2A9; cursor: not-allowed; }
+    .hint-text { font-size: 13px; color: #888; margin-bottom: 1rem; }
+    .start-btn { width: 100%; padding: 14px; font-size: 18px; font-weight: 700; border-radius: 14px; border: none; background: #7f77dd; color: white; cursor: pointer; transition: transform 0.1s; font-family: inherit; }
+    .start-btn:disabled { background: #b4b2a9; cursor: not-allowed; }
+    .start-btn:not(:disabled):hover { background: #534ab7; }
+    .start-btn:active { transform: scale(0.98); }
 
-.feedback-box { border-radius: 14px; padding: 12px 16px; font-size: 16px; font-weight: 500; margin-bottom: 1rem; display: none; align-items: center; gap: 10px; }
-.feedback-box.correct { display: flex; background: #E1F5EE; color: #0F6E56; border: 1.5px solid #5DCAA5; }
-.feedback-box.wrong { display: flex; background: #FCEBEB; color: #A32D2D; border: 1.5px solid #F09595; }
+    .quiz-card { background: #fff; border: 2px solid #afa9ec; border-radius: 20px; padding: 1.5rem; text-align: center; margin-bottom: 1rem; }
 
-.next-btn { width: 100%; padding: 12px; font-size: 16px; border-radius: 12px; border: 2px solid #AFA9EC; background: var(--color-background-primary); color: #534AB7; cursor: pointer; font-weight: 500; transition: all 0.15s; display: none; white-space: nowrap; }
-.next-btn:hover { background: #EEEDFE; }
+    .timer-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .timer-bar-wrap { flex: 1; background: #eeedfe; border-radius: 20px; height: 12px; overflow: hidden; }
+    .timer-bar { height: 100%; border-radius: 20px; transition: width 1s linear, background 0.3s; background: #7f77dd; }
+    .timer-bar.warn { background: #ef9f27; }
+    .timer-bar.danger { background: #e24b4a; }
+    .timer-num { font-size: 20px; font-weight: 700; color: #534ab7; min-width: 24px; text-align: right; transition: color 0.3s; }
+    .timer-num.warn { color: #ba7517; }
+    .timer-num.danger { color: #a32d2d; }
 
-.result-wrap { text-align: center; }
-.result-title { font-size: 24px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 1.5rem; }
-.score-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1.5rem; }
-.score-card { background: var(--color-background-secondary); border-radius: 12px; padding: 14px; }
-.score-card-label { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 4px; }
-.score-card-val { font-size: 26px; font-weight: 500; }
-.score-card-val.good { color: #0F6E56; }
-.score-card-val.bad { color: #A32D2D; }
+    .progress-bar-wrap { background: #eeedfe; border-radius: 20px; height: 8px; margin-bottom: 1rem; overflow: hidden; }
+    .progress-bar { height: 100%; background: #7f77dd; border-radius: 20px; transition: width 0.3s; }
+    .progress-text { font-size: 13px; color: #888; margin-bottom: 1rem; }
+    .question-num { font-size: 13px; color: #7f77dd; font-weight: 600; margin-bottom: 8px; }
+    .question-text { font-size: 40px; font-weight: 700; color: #222; margin-bottom: 1.5rem; letter-spacing: 2px; }
 
-.dan-result-section { margin-bottom: 1.5rem; text-align: left; }
-.dan-result-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 14px; }
-.dan-tag { border-radius: 8px; padding: 3px 10px; font-weight: 500; font-size: 13px; min-width: 44px; text-align: center; }
-.dan-tag.green { background: #E1F5EE; color: #0F6E56; }
-.dan-tag.yellow { background: #FAEEDA; color: #854F0B; }
-.dan-tag.red { background: #FCEBEB; color: #A32D2D; }
-.dan-bar-wrap { flex: 1; background: #EEEDFE; border-radius: 20px; height: 10px; overflow: hidden; }
-.dan-bar { height: 100%; border-radius: 20px; }
-.dan-bar.green { background: #1D9E75; }
-.dan-bar.yellow { background: #EF9F27; }
-.dan-bar.red { background: #E24B4A; }
-.dan-pct { font-size: 13px; color: var(--color-text-secondary); min-width: 36px; text-align: right; }
+    .choices-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .choice-btn { border: 2px solid #afa9ec; border-radius: 16px; background: #fff; color: #222; font-size: 24px; font-weight: 600; padding: 18px 10px; cursor: pointer; transition: all 0.15s; text-align: center; font-family: inherit; }
+    .choice-btn:hover:not(:disabled) { background: #eeedfe; border-color: #7f77dd; }
+    .choice-btn.correct { background: #e1f5ee; border-color: #1d9e75; color: #0f6e56; }
+    .choice-btn.wrong { background: #fcebeb; border-color: #e24b4a; color: #a32d2d; }
+    .choice-btn.reveal { background: #e1f5ee; border-color: #1d9e75; color: #0f6e56; }
+    .choice-btn:disabled { cursor: default; }
 
-.need-study-box { background: #FAEEDA; border: 1.5px solid #FAC775; border-radius: 14px; padding: 12px 16px; text-align: left; margin-bottom: 1.5rem; }
-.need-study-box .label { font-size: 13px; color: #854F0B; font-weight: 500; margin-bottom: 6px; }
-.need-study-box .dans { font-size: 15px; color: #633806; }
-.perfect-msg { color: #7F77DD; font-size: 16px; margin-bottom: 1rem; }
-.restart-btn { width: 100%; padding: 14px; font-size: 17px; border-radius: 14px; border: none; background: #7F77DD; color: white; cursor: pointer; font-weight: 500; }
-.restart-btn:hover { background: #534AB7; }
-</style>
+    .feedback-box { border-radius: 14px; padding: 12px 16px; font-size: 16px; font-weight: 600; margin-top: 1rem; margin-bottom: 1rem; display: none; align-items: center; gap: 8px; }
+    .feedback-box.correct { display: flex; background: #e1f5ee; color: #0f6e56; border: 1.5px solid #5dcaa5; }
+    .feedback-box.wrong { display: flex; background: #fcebeb; color: #a32d2d; border: 1.5px solid #f09595; }
+    .feedback-box.timeout { display: flex; background: #faeeda; color: #854f0b; border: 1.5px solid #fac775; }
 
-<div class="quiz-wrap">
-  <div class="title-area">
-    <div class="confetti-row">⭐ 🧡 ⭐</div>
-    <h1>📚 구구단 퀴즈</h1>
-  </div>
+    .next-btn { width: 100%; padding: 12px; font-size: 16px; border-radius: 12px; border: 2px solid #afa9ec; background: #fff; color: #534ab7; cursor: pointer; font-weight: 600; transition: all 0.15s; display: none; font-family: inherit; }
+    .next-btn:hover { background: #eeedfe; }
 
-  <div id="setup-screen">
-    <div class="section-label">🎯 몇 단을 연습할까요? (여러 개 고를 수 있어요!)</div>
-    <div class="dan-grid" id="dan-grid"></div>
+    .result-wrap { text-align: center; }
+    .result-title { font-size: 24px; font-weight: 700; color: #222; margin-bottom: 1.5rem; }
+    .score-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1.5rem; }
+    .score-card { background: #f5f4ff; border-radius: 12px; padding: 14px; }
+    .score-card-label { font-size: 12px; color: #888; margin-bottom: 4px; }
+    .score-card-val { font-size: 26px; font-weight: 700; }
+    .score-card-val.good { color: #0f6e56; }
+    .score-card-val.bad { color: #a32d2d; }
+    .score-card-val.neutral { color: #534ab7; }
 
-    <div class="section-label">📝 문항 수를 골라요!</div>
-    <div class="count-grid" id="count-grid"></div>
+    .dan-result-section { margin-bottom: 1.5rem; text-align: left; }
+    .dan-result-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 14px; }
+    .dan-tag { border-radius: 8px; padding: 3px 10px; font-weight: 600; font-size: 13px; min-width: 44px; text-align: center; }
+    .dan-tag.green { background: #e1f5ee; color: #0f6e56; }
+    .dan-tag.yellow { background: #faeeda; color: #854f0b; }
+    .dan-tag.red { background: #fcebeb; color: #a32d2d; }
+    .dan-bar-wrap { flex: 1; background: #eeedfe; border-radius: 20px; height: 10px; overflow: hidden; }
+    .dan-bar { height: 100%; border-radius: 20px; }
+    .dan-bar.green { background: #1d9e75; }
+    .dan-bar.yellow { background: #ef9f27; }
+    .dan-bar.red { background: #e24b4a; }
+    .dan-pct { font-size: 13px; color: #888; min-width: 36px; text-align: right; }
 
-    <div class="hint-text" id="count-hint">단과 문항 수를 골라보세요!</div>
-    <button class="start-btn" id="start-btn" disabled>▶ 퀴즈 시작!</button>
-  </div>
+    .need-study-box { background: #faeeda; border: 1.5px solid #fac775; border-radius: 14px; padding: 12px 16px; text-align: left; margin-bottom: 1.5rem; }
+    .need-study-box .label { font-size: 13px; color: #854f0b; font-weight: 600; margin-bottom: 6px; }
+    .need-study-box .dans { font-size: 15px; color: #633806; }
+    .perfect-msg { color: #7f77dd; font-size: 16px; margin-bottom: 1rem; }
+    .restart-btn { width: 100%; padding: 14px; font-size: 17px; border-radius: 14px; border: none; background: #7f77dd; color: white; cursor: pointer; font-weight: 700; font-family: inherit; }
+    .restart-btn:hover { background: #534ab7; }
+  </style>
+</head>
+<body>
+  <div class="quiz-wrap">
+    <div class="title-area">
+      <div class="confetti-row">⭐ 🧡 ⭐</div>
+      <h1>📚 구구단 퀴즈</h1>
+    </div>
 
-  <div id="quiz-screen" style="display:none">
-    <div class="quiz-card">
-      <div class="progress-bar-wrap"><div class="progress-bar" id="progress-bar"></div></div>
-      <div class="progress-text" id="progress-text"></div>
-      <div class="question-num" id="q-num"></div>
-      <div class="question-text" id="q-text"></div>
-      <div class="answer-row">
-        <input class="answer-input" id="answer-input" type="number" min="0" max="99" placeholder="?" autocomplete="off" />
-        <button class="submit-btn" id="submit-btn">😊 확인!</button>
+    <div id="setup-screen">
+      <div class="section-label">🎯 몇 단을 연습할까요? (여러 개 고를 수 있어요!)</div>
+      <div class="dan-grid" id="dan-grid"></div>
+      <div class="section-label">📝 문항 수를 골라요!</div>
+      <div class="count-grid" id="count-grid"></div>
+      <div class="hint-text" id="count-hint">단과 문항 수를 골라보세요!</div>
+      <button class="start-btn" id="start-btn" disabled>▶ 퀴즈 시작!</button>
+    </div>
+
+    <div id="quiz-screen" style="display:none">
+      <div class="quiz-card">
+        <div class="timer-row">
+          <div class="timer-bar-wrap"><div class="timer-bar" id="timer-bar"></div></div>
+          <div class="timer-num" id="timer-num">5</div>
+        </div>
+        <div class="progress-bar-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+        <div class="progress-text" id="progress-text"></div>
+        <div class="question-num" id="q-num"></div>
+        <div class="question-text" id="q-text"></div>
+        <div class="choices-grid" id="choices-grid"></div>
+      </div>
+      <div class="feedback-box" id="feedback-box"></div>
+      <button class="next-btn" id="next-btn">다음 문제</button>
+    </div>
+
+    <div id="result-screen" style="display:none">
+      <div class="result-wrap">
+        <div id="result-header"></div>
+        <div class="score-cards">
+          <div class="score-card"><div class="score-card-label">👍 정답</div><div class="score-card-val good" id="r-correct"></div></div>
+          <div class="score-card"><div class="score-card-label">😥 오답</div><div class="score-card-val bad" id="r-wrong"></div></div>
+          <div class="score-card"><div class="score-card-label">🎉 정답률</div><div class="score-card-val good" id="r-correct-pct"></div></div>
+          <div class="score-card"><div class="score-card-label">⏱️ 시간초과</div><div class="score-card-val neutral" id="r-timeout"></div></div>
+        </div>
+        <div class="dan-result-section">
+          <div class="section-label" style="margin-bottom:12px">📊 단별 정답률</div>
+          <div id="dan-result-list"></div>
+        </div>
+        <div id="need-study-section"></div>
+        <button class="restart-btn" id="restart-btn">🔄 다시 도전!</button>
       </div>
     </div>
-    <div class="feedback-box" id="feedback-box"></div>
-    <button class="next-btn" id="next-btn">다음 문제</button>
   </div>
 
-  <div id="result-screen" style="display:none">
-    <div class="result-wrap">
-      <div id="result-header"></div>
-      <div class="score-cards">
-        <div class="score-card"><div class="score-card-label">👍 정답</div><div class="score-card-val good" id="r-correct"></div></div>
-        <div class="score-card"><div class="score-card-label">😥 오답</div><div class="score-card-val bad" id="r-wrong"></div></div>
-        <div class="score-card"><div class="score-card-label">🎉 정답률</div><div class="score-card-val good" id="r-correct-pct"></div></div>
-        <div class="score-card"><div class="score-card-label">💡 오답률</div><div class="score-card-val bad" id="r-wrong-pct"></div></div>
-      </div>
-      <div class="dan-result-section">
-        <div class="section-label" style="margin-bottom:12px">📊 단별 정답률</div>
-        <div id="dan-result-list"></div>
-      </div>
-      <div id="need-study-section"></div>
-      <button class="restart-btn" id="restart-btn">🔄 다시 도전!</button>
-    </div>
-  </div>
-</div>
+  <script>
+    const TIMER_SEC = 5;
 
-<script>
-const state = {
-  selectedDans: new Set(),
-  selectedCount: 0,
-  questions: [],
-  current: 0,
-  answers: [],
-  answered: false,
-};
+    const state = {
+      selectedDans: new Set(),
+      selectedCount: 0,
+      questions: [],
+      current: 0,
+      answers: [],
+      answered: false,
+      timerId: null,
+      timeLeft: TIMER_SEC,
+    };
 
-const danGrid = document.getElementById('dan-grid');
-const countGrid = document.getElementById('count-grid');
-const startBtn = document.getElementById('start-btn');
-const countHint = document.getElementById('count-hint');
+    const danGrid = document.getElementById('dan-grid');
+    const countGrid = document.getElementById('count-grid');
+    const startBtn = document.getElementById('start-btn');
+    const countHint = document.getElementById('count-hint');
 
-for (let d = 2; d <= 9; d++) {
-  const btn = document.createElement('button');
-  btn.className = 'dan-btn';
-  btn.textContent = d + '단';
-  btn.addEventListener('click', () => {
-    if (state.selectedDans.has(d)) { state.selectedDans.delete(d); btn.classList.remove('selected'); }
-    else { state.selectedDans.add(d); btn.classList.add('selected'); }
-    updateSetup();
-  });
-  danGrid.appendChild(btn);
-}
+    for (let d = 2; d <= 9; d++) {
+      const btn = document.createElement('button');
+      btn.className = 'dan-btn';
+      btn.textContent = d + '단';
+      btn.addEventListener('click', () => {
+        if (state.selectedDans.has(d)) { state.selectedDans.delete(d); btn.classList.remove('selected'); }
+        else { state.selectedDans.add(d); btn.classList.add('selected'); }
+        updateSetup();
+      });
+      danGrid.appendChild(btn);
+    }
 
-[5, 10, 15, 20].forEach(n => {
-  const btn = document.createElement('button');
-  btn.className = 'count-btn';
-  btn.textContent = n + '문제';
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.count-btn').forEach(b => b.classList.remove('selected'));
-    btn.classList.add('selected');
-    state.selectedCount = n;
-    updateSetup();
-  });
-  countGrid.appendChild(btn);
-});
+    [5, 10, 15, 20].forEach(n => {
+      const btn = document.createElement('button');
+      btn.className = 'count-btn';
+      btn.textContent = n + '문제';
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.count-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        state.selectedCount = n;
+        updateSetup();
+      });
+      countGrid.appendChild(btn);
+    });
 
-function updateSetup() {
-  const danOk = state.selectedDans.size > 0;
-  const countOk = state.selectedCount > 0;
-  if (!danOk && !countOk) { countHint.textContent = '단과 문항 수를 골라보세요!'; }
-  else if (!danOk) { countHint.textContent = '단을 골라보세요!'; }
-  else if (!countOk) { countHint.textContent = '문항 수를 골라보세요!'; }
-  else {
-    const dans = [...state.selectedDans].sort((a,b)=>a-b).join(', ');
-    countHint.textContent = dans + '단 중에서 총 ' + state.selectedCount + '문제!';
-  }
-  startBtn.disabled = !(danOk && countOk);
-}
+    function updateSetup() {
+      const danOk = state.selectedDans.size > 0;
+      const countOk = state.selectedCount > 0;
+      if (!danOk && !countOk) countHint.textContent = '단과 문항 수를 골라보세요!';
+      else if (!danOk) countHint.textContent = '단을 골라보세요!';
+      else if (!countOk) countHint.textContent = '문항 수를 골라보세요!';
+      else countHint.textContent = [...state.selectedDans].sort((a, b) => a - b).join(', ') + '단 중에서 총 ' + state.selectedCount + '문제!';
+      startBtn.disabled = !(danOk && countOk);
+    }
 
-function shuffle(arr) {
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-  return arr;
-}
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
 
-document.getElementById('start-btn').addEventListener('click', () => {
-  const pool = [];
-  state.selectedDans.forEach(d => {
-    for (let i = 1; i <= 9; i++) pool.push({ d, i, ans: d * i });
-  });
-  shuffle(pool);
-  state.questions = pool.slice(0, state.selectedCount);
-  state.answers = [];
-  state.current = 0;
-  state.answered = false;
-  document.getElementById('setup-screen').style.display = 'none';
-  document.getElementById('result-screen').style.display = 'none';
-  document.getElementById('quiz-screen').style.display = 'block';
-  showQuestion();
-});
+    function makeChoices(correct, dan) {
+      const allInDan = [];
+      for (let i = 1; i <= 9; i++) allInDan.push(dan * i);
+      const wrongPool = allInDan.filter(v => v !== correct);
+      wrongPool.sort((a, b) => Math.abs(a - correct) - Math.abs(b - correct));
+      return shuffle([correct, wrongPool[0], wrongPool[1], wrongPool[2]]);
+    }
 
-function showQuestion() {
-  state.answered = false;
-  const q = state.questions[state.current];
-  const total = state.questions.length;
+    function clearTimer() {
+      if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
+    }
 
-  document.getElementById('progress-bar').style.width = (state.current / total * 100) + '%';
-  document.getElementById('progress-text').textContent = (state.current + 1) + ' / ' + total + ' 문제';
-  document.getElementById('q-num').textContent = state.selectedDans.size > 1 ? q.d + '단' : '';
-  document.getElementById('q-text').textContent = q.d + ' × ' + q.i + ' = ?';
+    function startTimer() {
+      clearTimer();
+      state.timeLeft = TIMER_SEC;
+      updateTimerUI(TIMER_SEC);
+      state.timerId = setInterval(() => {
+        state.timeLeft--;
+        updateTimerUI(state.timeLeft);
+        if (state.timeLeft <= 0) { clearTimer(); handleTimeout(); }
+      }, 1000);
+    }
 
-  const input = document.getElementById('answer-input');
-  input.value = '';
-  input.className = 'answer-input';
-  input.disabled = false;
-  input.focus();
+    function updateTimerUI(t) {
+      const bar = document.getElementById('timer-bar');
+      const num = document.getElementById('timer-num');
+      bar.style.width = (t / TIMER_SEC * 100) + '%';
+      num.textContent = t;
+      if (t <= 2) { bar.className = 'timer-bar danger'; num.className = 'timer-num danger'; }
+      else if (t <= 3) { bar.className = 'timer-bar warn'; num.className = 'timer-num warn'; }
+      else { bar.className = 'timer-bar'; num.className = 'timer-num'; }
+    }
 
-  const submitBtn = document.getElementById('submit-btn');
-  submitBtn.disabled = false;
-  submitBtn.textContent = '😊 확인!';
+    function handleTimeout() {
+      if (state.answered) return;
+      state.answered = true;
+      const q = state.questions[state.current];
+      state.answers.push({ q, userAns: null, correct: false, timeout: true });
 
-  const fb = document.getElementById('feedback-box');
-  fb.className = 'feedback-box';
-  fb.innerHTML = '';
+      document.querySelectorAll('.choice-btn').forEach(b => {
+        b.disabled = true;
+        if (parseInt(b.textContent) === q.ans) b.classList.add('reveal');
+      });
 
-  const nextBtn = document.getElementById('next-btn');
-  nextBtn.style.display = 'none';
-  nextBtn.onclick = null;
-}
+      const fb = document.getElementById('feedback-box');
+      fb.className = 'feedback-box timeout';
+      fb.innerHTML = '⏰ 시간 초과! 정답은 <strong>' + q.ans + '</strong> 이에요!';
 
-function checkAnswer() {
-  if (state.answered) return;
-  const q = state.questions[state.current];
-  const input = document.getElementById('answer-input');
-  const val = parseInt(input.value, 10);
-  if (isNaN(val)) { input.focus(); return; }
+      const nextBtn = document.getElementById('next-btn');
+      nextBtn.style.display = 'block';
+      const isLast = state.current === state.questions.length - 1;
+      nextBtn.textContent = isLast ? '결과 보기!' : '다음 문제';
+      nextBtn.onclick = () => { if (isLast) showResult(); else { state.current++; showQuestion(); } };
+    }
 
-  state.answered = true;
-  const correct = val === q.ans;
-  state.answers.push({ q, userAns: val, correct });
+    document.getElementById('start-btn').addEventListener('click', () => {
+      const pool = [];
+      state.selectedDans.forEach(d => { for (let i = 1; i <= 9; i++) pool.push({ d, i, ans: d * i }); });
+      shuffle(pool);
+      state.questions = pool.slice(0, state.selectedCount);
+      state.answers = [];
+      state.current = 0;
+      state.answered = false;
+      document.getElementById('setup-screen').style.display = 'none';
+      document.getElementById('result-screen').style.display = 'none';
+      document.getElementById('quiz-screen').style.display = 'block';
+      showQuestion();
+    });
 
-  input.disabled = true;
-  document.getElementById('submit-btn').disabled = true;
+    function showQuestion() {
+      state.answered = false;
+      const q = state.questions[state.current];
+      const total = state.questions.length;
 
-  const fb = document.getElementById('feedback-box');
-  if (correct) {
-    input.className = 'answer-input correct-input';
-    fb.className = 'feedback-box correct';
-    fb.innerHTML = '🎉 정답이에요! ' + q.d + ' × ' + q.i + ' = <strong>' + q.ans + '</strong>';
-  } else {
-    input.className = 'answer-input wrong-input';
-    fb.className = 'feedback-box wrong';
-    fb.innerHTML = '😥 아쉬워요. 정답은 <strong>' + q.ans + '</strong> 이에요!';
-  }
+      document.getElementById('progress-bar').style.width = (state.current / total * 100) + '%';
+      document.getElementById('progress-text').textContent = (state.current + 1) + ' / ' + total + ' 문제';
+      document.getElementById('q-num').textContent = state.selectedDans.size > 1 ? q.d + '단' : '';
+      document.getElementById('q-text').textContent = q.d + ' × ' + q.i + ' = ?';
 
-  const nextBtn = document.getElementById('next-btn');
-  nextBtn.style.display = 'block';
-  const isLast = state.current === state.questions.length - 1;
-  nextBtn.textContent = isLast ? '결과 보기!' : '다음 문제';
-  nextBtn.onclick = () => {
-    if (isLast) showResult();
-    else { state.current++; showQuestion(); }
-  };
-}
+      document.getElementById('feedback-box').className = 'feedback-box';
+      document.getElementById('feedback-box').innerHTML = '';
+      const nextBtn = document.getElementById('next-btn');
+      nextBtn.style.display = 'none';
+      nextBtn.onclick = null;
 
-document.getElementById('submit-btn').addEventListener('click', checkAnswer);
-document.getElementById('answer-input').addEventListener('keydown', e => { if (e.key === 'Enter') checkAnswer(); });
+      const choicesGrid = document.getElementById('choices-grid');
+      choicesGrid.innerHTML = '';
+      makeChoices(q.ans, q.d).forEach(val => {
+        const btn = document.createElement('button');
+        btn.className = 'choice-btn';
+        btn.textContent = val;
+        btn.addEventListener('click', () => selectChoice(btn, val, q));
+        choicesGrid.appendChild(btn);
+      });
 
-function showResult() {
-  document.getElementById('quiz-screen').style.display = 'none';
-  document.getElementById('result-screen').style.display = 'block';
+      startTimer();
+    }
 
-  const total = state.answers.length;
-  const correctCount = state.answers.filter(a => a.correct).length;
-  const wrongCount = total - correctCount;
-  const correctPct = Math.round(correctCount / total * 100);
-  const wrongPct = 100 - correctPct;
+    function selectChoice(clickedBtn, val, q) {
+      if (state.answered) return;
+      clearTimer();
+      state.answered = true;
+      const correct = val === q.ans;
+      state.answers.push({ q, userAns: val, correct, timeout: false });
 
-  const header = document.getElementById('result-header');
-  if (correctPct === 100) {
-    header.innerHTML = '<div class="confetti-row">🎉 🌟 🎉</div><div class="result-title">완벽해요!</div><div class="perfect-msg">구구단 마스터! 정말 대단해요!</div>';
-  } else if (correctPct >= 80) {
-    header.innerHTML = '<div class="confetti-row">⭐ 😊 ⭐</div><div class="result-title">잘했어요!</div>';
-  } else {
-    header.innerHTML = '<div class="confetti-row">💪 📚 💪</div><div class="result-title">조금 더 연습해요!</div>';
-  }
+      document.querySelectorAll('.choice-btn').forEach(b => {
+        b.disabled = true;
+        if (parseInt(b.textContent) === q.ans) b.classList.add('reveal');
+      });
 
-  document.getElementById('r-correct').textContent = correctCount + '개';
-  document.getElementById('r-wrong').textContent = wrongCount + '개';
-  document.getElementById('r-correct-pct').textContent = correctPct + '%';
-  document.getElementById('r-wrong-pct').textContent = wrongPct + '%';
+      if (correct) {
+        clickedBtn.classList.remove('reveal');
+        clickedBtn.classList.add('correct');
+        const fb = document.getElementById('feedback-box');
+        fb.className = 'feedback-box correct';
+        fb.innerHTML = '🎉 정답이에요! ' + q.d + ' × ' + q.i + ' = <strong>' + q.ans + '</strong>';
+      } else {
+        clickedBtn.classList.add('wrong');
+        const fb = document.getElementById('feedback-box');
+        fb.className = 'feedback-box wrong';
+        fb.innerHTML = '😥 아쉬워요. 정답은 <strong>' + q.ans + '</strong> 이에요!';
+      }
 
-  const danStats = {};
-  state.answers.forEach(a => {
-    const d = a.q.d;
-    if (!danStats[d]) danStats[d] = { correct: 0, total: 0 };
-    danStats[d].total++;
-    if (a.correct) danStats[d].correct++;
-  });
+      const nextBtn = document.getElementById('next-btn');
+      nextBtn.style.display = 'block';
+      const isLast = state.current === state.questions.length - 1;
+      nextBtn.textContent = isLast ? '결과 보기!' : '다음 문제';
+      nextBtn.onclick = () => { if (isLast) showResult(); else { state.current++; showQuestion(); } };
+    }
 
-  const listEl = document.getElementById('dan-result-list');
-  listEl.innerHTML = '';
-  const needStudy = [];
-  Object.keys(danStats).sort((a,b)=>+a-+b).forEach(d => {
-    const s = danStats[d];
-    const pct = Math.round(s.correct / s.total * 100);
-    const cls = pct >= 90 ? 'green' : pct >= 60 ? 'yellow' : 'red';
-    if (pct < 80) needStudy.push(d);
-    const row = document.createElement('div');
-    row.className = 'dan-result-row';
-    row.innerHTML = '<span class="dan-tag ' + cls + '">' + d + '단</span><div class="dan-bar-wrap"><div class="dan-bar ' + cls + '" style="width:' + pct + '%"></div></div><span class="dan-pct">' + pct + '%</span>';
-    listEl.appendChild(row);
-  });
+    function showResult() {
+      clearTimer();
+      document.getElementById('quiz-screen').style.display = 'none';
+      document.getElementById('result-screen').style.display = 'block';
 
-  const ns = document.getElementById('need-study-section');
-  ns.innerHTML = needStudy.length > 0
-    ? '<div class="need-study-box"><div class="label">📖 더 연습이 필요한 단</div><div class="dans">' + needStudy.map(d => d + '단').join(', ') + '</div></div>'
-    : '';
+      const total = state.answers.length;
+      const correctCount = state.answers.filter(a => a.correct).length;
+      const wrongCount = state.answers.filter(a => !a.correct && !a.timeout).length;
+      const timeoutCount = state.answers.filter(a => a.timeout).length;
+      const correctPct = Math.round(correctCount / total * 100);
 
-  document.getElementById('restart-btn').addEventListener('click', () => {
-    document.getElementById('result-screen').style.display = 'none';
-    document.getElementById('setup-screen').style.display = 'block';
-  }, { once: true });
-}
-</script>
+      const header = document.getElementById('result-header');
+      if (correctPct === 100) {
+        header.innerHTML = '<div class="confetti-row">🎉 🌟 🎉</div><div class="result-title">완벽해요!</div><div class="perfect-msg">구구단 마스터! 정말 대단해요!</div>';
+      } else if (correctPct >= 80) {
+        header.innerHTML = '<div class="confetti-row">⭐ 😊 ⭐</div><div class="result-title">잘했어요!</div>';
+      } else {
+        header.innerHTML = '<div class="confetti-row">💪 📚 💪</div><div class="result-title">조금 더 연습해요!</div>';
+      }
+
+      document.getElementById('r-correct').textContent = correctCount + '개';
+      document.getElementById('r-wrong').textContent = wrongCount + '개';
+      document.getElementById('r-correct-pct').textContent = correctPct + '%';
+      document.getElementById('r-timeout').textContent = timeoutCount + '개';
+
+      const danStats = {};
+      state.answers.forEach(a => {
+        const d = a.q.d;
+        if (!danStats[d]) danStats[d] = { correct: 0, total: 0 };
+        danStats[d].total++;
+        if (a.correct) danStats[d].correct++;
+      });
+
+      const listEl = document.getElementById('dan-result-list');
+      listEl.innerHTML = '';
+      const needStudy = [];
+      Object.keys(danStats).sort((a, b) => +a - +b).forEach(d => {
+        const s = danStats[d];
+        const pct = Math.round(s.correct / s.total * 100);
+        const cls = pct >= 90 ? 'green' : pct >= 60 ? 'yellow' : 'red';
+        if (pct < 80) needStudy.push(d);
+        const row = document.createElement('div');
+        row.className = 'dan-result-row';
+        row.innerHTML = '<span class="dan-tag ' + cls + '">' + d + '단</span><div class="dan-bar-wrap"><div class="dan-bar ' + cls + '" style="width:' + pct + '%"></div></div><span class="dan-pct">' + pct + '%</span>';
+        listEl.appendChild(row);
+      });
+
+      const ns = document.getElementById('need-study-section');
+      ns.innerHTML = needStudy.length > 0
+        ? '<div class="need-study-box"><div class="label">📖 더 연습이 필요한 단</div><div class="dans">' + needStudy.map(d => d + '단').join(', ') + '</div></div>'
+        : '';
+
+      document.getElementById('restart-btn').addEventListener('click', () => {
+        document.getElementById('result-screen').style.display = 'none';
+        document.getElementById('setup-screen').style.display = 'block';
+      }, { once: true });
+    }
+  </script>
+</body>
+</html>
